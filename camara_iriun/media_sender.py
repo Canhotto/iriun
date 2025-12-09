@@ -1,0 +1,49 @@
+#!/usr/bin/env python3
+import rclpy
+from rclpy.node import Node
+import subprocess
+import os
+
+class MediaSenderNode(Node):
+    def __init__(self):
+        super().__init__('media_sender')
+
+        # Ruta en el PC del archivo a enviar (MODIFÍCALA)
+        self.local_path = "/home/robotica/FAUSTÃO_ Tá PEGANDO FOGO, bicho! (Domingão do Faustão).mp4"
+
+        # Ruta destino en la tablet
+        self.tablet_path = "/sdcard/Download/media_from_pc.mp4"
+
+    def send_media(self):
+        self.get_logger().info("Copiando archivo a la tablet...")
+
+        # Enviar por ADB
+        subprocess.run([
+            "adb", "push", self.local_path, self.tablet_path
+        ], check=True)
+
+        self.get_logger().info("Archivo copiado. Abriendo en la tablet...")
+
+        # Lanzar el intent para abrir el archivo
+        subprocess.run([
+            "adb", "shell", "am", "start",
+            "-a", "android.intent.action.VIEW",
+            "-d", f"file://{self.tablet_path}",
+            "-t", "video/mp4"
+        ], check=True)
+
+        self.get_logger().info("Listo. Archivo enviado y abierto en la tablet.")
+
+
+def main(args=None):
+    rclpy.init(args=args)
+
+    node = MediaSenderNode()
+    node.send_media()
+
+    node.destroy_node()
+    rclpy.shutdown()
+
+
+if __name__ == "__main__":
+    main()
