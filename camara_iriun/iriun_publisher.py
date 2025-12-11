@@ -1,3 +1,7 @@
+#abre el iriun desde el pc y desde la tablet, por lo que es importante haber conectado la tablet por usb y activar los permisos desde esta.
+#iriun es capaz de funcionar por wi-fi (de hecho se va a conectar primero por este), pero necesita el usb para abrirse desde la tablet de forma automática
+#la camara se puede acceder desde termianl por rqt
+
 import rclpy
 from rclpy.node import Node
 from sensor_msgs.msg import Image
@@ -10,6 +14,13 @@ import os
 class IriunPublisher(Node):
     def __init__(self):
         super().__init__('iriun_publisher')
+        
+        #abrir iriun en tablet
+        #se debe agregar el permiso para que funcione (va a aparecer al hacer correr el nodo)
+        subprocess.run([
+            "adb", "shell", "am", "start",
+            "-n", "com.jacksoftw.webcam/com.iriun.webcam.IntroActivity"
+        ])
 
         # --- Crear publicador ---
         self.publisher_ = self.create_publisher(Image, 'image_raw', 10)
@@ -20,6 +31,8 @@ class IriunPublisher(Node):
         subprocess.Popen(['iriunwebcam'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
         # --- Esperar a que /dev/video0 esté disponible ---
+        #irium crea su propia entrada, entonces es importante que espere hasta que se abra
+        
         self.get_logger().info('Esperando a que /dev/video0 esté disponible...')
         for i in range(10):  # Espera hasta 10 segundos
             if os.path.exists('/dev/video0'):
@@ -29,7 +42,8 @@ class IriunPublisher(Node):
             self.get_logger().error('No se encontró /dev/video0. Iriun no se inició correctamente.')
             return
 
-        # --- Abrir cámara ---
+        # --- Abrir cámara
+        
         self.cap = cv2.VideoCapture('/dev/video0')
         if not self.cap.isOpened():
             self.get_logger().error('No se pudo abrir /dev/video0.')

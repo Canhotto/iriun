@@ -1,4 +1,7 @@
-#!/usr/bin/env python3
+#creacion del nodo publicador de media.
+#introduces la media en su formato adecuado y lo reproduce en la tablet conectada por usb (se debe activar el permiso en tablet al conectar por sub)
+#es importante conectar la tablet por usb, por lo que se debe activar y conectar con adb devices por pc y activar el usb tethering y los permisos en la tablet
+# al escribir adb devices en la terminal debería aparecer la tablet conectada
 import rclpy
 from rclpy.node import Node
 import subprocess
@@ -8,7 +11,8 @@ class MediaSenderNode(Node):
     def __init__(self):
         super().__init__('media_sender')
 
-        # Ruta en el PC del archivo a enviar (MODIFÍCALA)
+        # selección de documento (video en formato mp4, fotos en formato jpg o giff)
+        #tener en cuenta que se va a abrir con google photos, por lo que se debe elegir el formato adecuado
         self.local_path = "/home/robotica/FAUSTÃO_ Tá PEGANDO FOGO, bicho! (Domingão do Faustão).mp4"
 
         # Ruta destino en la tablet
